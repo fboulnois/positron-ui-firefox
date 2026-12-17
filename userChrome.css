@@ -1,83 +1,114 @@
-/*! Positron UI for Firefox | License: MPL2.0 */
+/*! Positron 2 UI for Firefox | License: MPL2.0 */
 
-/* Use square tabs */
-#tabbrowser-tabs {
-    --user-tab-rounding: 0px;
-}
+/* Disable the stylesheet in high-contrast mode. */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root {
+    --uc-tab-fill-light: var(--tab-background-color-selected);
+    --uc-tab-fill-dark: #302f38;
+    --uc-tab-fill: light-dark(var(--uc-tab-fill-light), var(--uc-tab-fill-dark));
+  }
 
-/* Connect tab to address bar */
-.tab-background {
-    border-radius: var(--user-tab-rounding) var(--user-tab-rounding) 0px 0px !important;
-    margin-block: 1px 0 !important;
-}
+  /* For custom themes, apply the toolbar colors to the active tab. */
+  :root[lwtheme]:not([theme-in-app]) {
+    --uc-tab-fill: var(--toolbar-background-color);
 
-/* Prevent vertical tab expansion due to overflow */
-#scrollbutton-up, #scrollbutton-down {
-    border-top-width: 1px !important;
-    border-bottom-width: 0 !important;
-}
-
-/* Remove padding between tabs */
-.tabbrowser-tab {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-
-/* Add vertical separator between inactive tabs  */
-.tabbrowser-tab:not([first-visible-tab])::before,
-.tabbrowser-tab[last-visible-tab]::after {
-    content: "";
-    display: inherit;
-    position: absolute;
-    border-left: 1px solid currentColor;
-    margin-block: calc(var(--tab-min-height) / 4 - 3px);
-    opacity: 0.2;
-}
-
-.tabbrowser-tab:is(
-    [selected],
-    [selected] + .tabbrowser-tab:not([selected]),
-    [multiselected])::before,
-.tabbrowser-tab:is(
-    [selected],
-    [multiselected])::after {
-    border-color: transparent;
-}
-
-.tabbrowser-tab::after {
-    margin-left: -1px;
-}
-
-/* Reduce spacing between window and pinned tabs by default */
-.titlebar-spacer[type="pre-tabs"] {
-    width: 12px !important;
-}
-
-/* Remove spacing between window and pinned tabs on Windows */
-@media (-moz-os-version: windows-win7), (-moz-platform: windows-win7),
-  (-moz-os-version: windows-win8), (-moz-platform: windows-win8),
-  (-moz-os-version: windows-win10), (-moz-platform: windows-win10) {
-    .titlebar-spacer[type="pre-tabs"] {
-        display: none !important;
+    #tabbrowser-tabs[orient="horizontal"] :is(#tabbrowser-arrowscrollbox, tab-group) > .tabbrowser-tab:not([pinned]) > .tab-stack > .tab-content[selected] {
+      color: var(--toolbar-text-color) !important;
     }
-}
+  }
 
-/* Remove spacing between pinned tabs and other tabs */
-.tabbrowser-tab[first-visible-unpinned-tab] {
-    margin-inline-start: 0 !important;
-}
+  /* Match the navigation and bookmarks toolbars to the active horizontal tab. */
+  #navigator-toolbox:has(#tabbrowser-tabs[orient="horizontal"]) > .browser-toolbar:not(.browser-titlebar) {
+    background-color: var(--uc-tab-fill) !important;
+  }
 
-/* Add context line on selected tab */
-#tabbrowser-tabs {
-    --tab-line-color: rgb(10, 132, 255) !important;
-}
+  #tabbrowser-tabs[orient="horizontal"] {
+    /* Radii for the rounded top corners and concave flares at the base. */
+    --uc-tab-radius: 8px;
+    --uc-tab-flare: 6px;
+    /* Outline width when several tabs are selected. */
+    --uc-tab-ring: 2px;
+  }
 
-.tab-context-line {
-    display: -moz-inline-box !important;
-    height: 2px !important;
-    border-radius: var(--user-tab-rounding) var(--user-tab-rounding) 0 0 !important;
-}
+  #tabbrowser-tabs[orient="horizontal"] :is(#tabbrowser-arrowscrollbox, tab-group) > .tabbrowser-tab:not([pinned]) {
+    /* The concave corners extend beyond Firefox's 2px clip margin. */
+    &[visuallyselected] {
+      overflow-clip-margin: max(4px, var(--uc-tab-flare)) !important;
+    }
 
-.tabbrowser-tab:is([selected], [multiselected]) .tab-context-line {
-    background-color: var(--tab-line-color) !important;
+    /* Bring the tab's square bottom edge flush with the toolbar. */
+    > .tab-stack > .tab-background[selected] {
+      margin-bottom: 0 !important;
+      border-radius: var(--uc-tab-radius) var(--uc-tab-radius) 0 0 !important;
+      background: var(--uc-tab-fill) !important;
+      /* Use the toolbar's colour scheme so light-dark() matches. */
+      color-scheme: var(--toolbar-color-scheme);
+
+      /* Remove the seam above the toolbar but keep the keyboard focus ring. */
+      &:not(#tabbrowser-tabs[tablist-has-focus] .tablist-keyboard-focus > .tab-stack > .tab-background) {
+        outline: none !important;
+      }
+
+      /* Anchor the concave corners to .tab-stack where it meets the toolbar. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        bottom: 0;
+        width: var(--uc-tab-flare);
+        height: var(--uc-tab-flare);
+        background-color: inherit;
+        pointer-events: none;
+      }
+
+      &::before {
+        right: 100%;
+        mask-image: radial-gradient(circle var(--uc-tab-flare) at 0 0, transparent calc(100% - 1px), black);
+      }
+
+      &::after {
+        left: 100%;
+        mask-image: radial-gradient(circle var(--uc-tab-flare) at 100% 0, transparent calc(100% - 1px), black);
+      }
+
+      /* When several tabs are selected, outline the active tab along the
+         top, sides and curves. Leave the edge against the toolbar open. */
+      &[multiselected] {
+        --uc-tab-ring-color: var(--focus-outline-color);
+        /* Match the transparent bottom border to the flare height so the
+           side borders taper into the curves. */
+        border-style: solid !important;
+        border-width: var(--uc-tab-ring) var(--uc-tab-ring) var(--uc-tab-flare) !important;
+        border-color: var(--uc-tab-ring-color) var(--uc-tab-ring-color) transparent !important;
+
+        /* Continue the outline around both curves. */
+        &::before {
+          background-image: radial-gradient(
+            circle var(--uc-tab-flare) at 0 0,
+            var(--uc-tab-ring-color) calc(100% + var(--uc-tab-ring) - 0.5px),
+            transparent calc(100% + var(--uc-tab-ring) + 0.5px)
+          );
+        }
+
+        &::after {
+          background-image: radial-gradient(
+            circle var(--uc-tab-flare) at 100% 0,
+            var(--uc-tab-ring-color) calc(100% + var(--uc-tab-ring) - 0.5px),
+            transparent calc(100% + var(--uc-tab-ring) + 0.5px)
+          );
+        }
+      }
+    }
+
+    /* Keep the shadow only for stacked tabs during a drag. */
+    &:not([small-stack], [big-stack]) > .tab-stack > .tab-background[selected] {
+      box-shadow: none !important;
+    }
+  }
+
+  /* Ensure the first tab's leading corner is not clipped. */
+  #tabbrowser-tabs[orient="horizontal"] #tabbrowser-arrowscrollbox > .tabbrowser-tab:not([pinned]):first-child {
+    padding-inline-start: max(2px, var(--uc-tab-flare)) !important;
+  }
 }
