@@ -33,11 +33,7 @@ After (Positron 2):
 
 ## Installation
 
-1. Go to `about:profiles` in the address bar
-2. Open the Root Directory for the profile in use
-3. Create a `chrome` folder in the root directory
-4. Copy the [Positron `userChrome.css`](userChrome.css) into the `chrome` folder (so that the directory hierarchy is `<root>/chrome/userChrome.css`)
-5. Go to `about:config` in the address bar
-6. Search the preference names for `legacyUser`
-7. Toggle `toolkit.legacyUserProfileCustomizations.stylesheets` and set it to `true`
-8. Restart Firefox
+1. Go to `about:profiles` in the address bar and open the Root Directory for the profile in use
+2. Copy the [Positron `userChrome.css`](userChrome.css) to `<root>/chrome/userChrome.css`, creating the `chrome` folder if missing
+3. Go to `about:config` and set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`
+4. Restart Firefox
